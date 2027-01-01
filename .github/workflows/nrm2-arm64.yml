@@ -19,7 +19,7 @@ jobs:
           if [ "$RUNNER_OS" = macOS ]; then export FC=$(ls /opt/homebrew/bin/gfortran-* | tail -1) J=3; sysctl -n machdep.cpu.brand_string; else sudo apt-get update -q; sudo apt-get install -qy gfortran; FC=gfortran J=4; lscpu; fi
           echo "FC=$FC" >> $GITHUB_ENV
           git init -q old; cd old
-          git fetch -q --depth 1 https://github.com/OpenMathLib/OpenBLAS.git 653cb28a1
+          git fetch -q --depth 1 https://github.com/OpenMathLib/OpenBLAS.git 653cb28a143db47b94227c6655f8d9360b425d57
           git checkout -q FETCH_HEAD; cd ..
           cp -R old new; git -C new apply ../nrm2.patch
           for d in old new; do (cd $d; make -j$J FC=$FC NO_SHARED=1 NO_LAPACKE=1 NUM_THREADS=8 libs netlib > build.log 2>&1 || { tail -50 build.log; exit 1; }); grep -h "define CORE_\|CORENAME" $d/config.h $d/Makefile.conf; done

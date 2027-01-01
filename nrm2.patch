@@ -1,0 +1,399 @@
+diff --git a/kernel/arm64/KERNEL.ARMV8 b/kernel/arm64/KERNEL.ARMV8
+index 3fd9a1c7b..6ae952095 100644
+--- a/kernel/arm64/KERNEL.ARMV8
++++ b/kernel/arm64/KERNEL.ARMV8
+@@ -91,10 +91,10 @@ IDAMAXKERNEL   = iamax.S
+ ICAMAXKERNEL   = izamax.S
+ IZAMAXKERNEL   = izamax.S
+ 
+-SNRM2KERNEL    = nrm2.S
+-DNRM2KERNEL    = nrm2.S
+-CNRM2KERNEL    = znrm2.S
+-ZNRM2KERNEL    = znrm2.S
++SNRM2KERNEL    = nrm2_neon.c
++DNRM2KERNEL    = nrm2_neon.c
++CNRM2KERNEL    = nrm2_neon.c
++ZNRM2KERNEL    = nrm2_neon.c
+ 
+ DDOTKERNEL     = dot.S
+ ifneq ($(C_COMPILER), PGI)
+diff --git a/kernel/arm64/KERNEL.ARMV8SVE b/kernel/arm64/KERNEL.ARMV8SVE
+index 69da084b6..0a53c50a7 100644
+--- a/kernel/arm64/KERNEL.ARMV8SVE
++++ b/kernel/arm64/KERNEL.ARMV8SVE
+@@ -136,10 +136,10 @@ IDAMAXKERNEL   = iamax_thunderx2t99.c
+ ICAMAXKERNEL   = izamax_thunderx2t99.c
+ IZAMAXKERNEL   = izamax_thunderx2t99.c
+ 
+-SNRM2KERNEL    = nrm2.S
+-DNRM2KERNEL    = nrm2.S
+-CNRM2KERNEL    = znrm2.S
+-ZNRM2KERNEL    = znrm2.S
++SNRM2KERNEL    = nrm2_neon.c
++DNRM2KERNEL    = nrm2_neon.c
++CNRM2KERNEL    = nrm2_neon.c
++ZNRM2KERNEL    = nrm2_neon.c
+ 
+ DDOTKERNEL     = dot.c
+ SDOTKERNEL     = dot.c
+diff --git a/kernel/arm64/KERNEL.CORTEXA53 b/kernel/arm64/KERNEL.CORTEXA53
+index e2e006770..eaea233c5 100644
+--- a/kernel/arm64/KERNEL.CORTEXA53
++++ b/kernel/arm64/KERNEL.CORTEXA53
+@@ -91,10 +91,10 @@ IDAMAXKERNEL   = iamax.S
+ ICAMAXKERNEL   = izamax.S
+ IZAMAXKERNEL   = izamax.S
+ 
+-SNRM2KERNEL    = nrm2.S
+-DNRM2KERNEL    = nrm2.S
+-CNRM2KERNEL    = znrm2.S
+-ZNRM2KERNEL    = znrm2.S
++SNRM2KERNEL    = nrm2_neon.c
++DNRM2KERNEL    = nrm2_neon.c
++CNRM2KERNEL    = nrm2_neon.c
++ZNRM2KERNEL    = nrm2_neon.c
+ 
+ ifneq ($(C_COMPILER), PGI)
+ SDOTKERNEL   = ../generic/dot.c
+diff --git a/kernel/arm64/KERNEL.CORTEXA57 b/kernel/arm64/KERNEL.CORTEXA57
+index 0be334893..a728b311c 100644
+--- a/kernel/arm64/KERNEL.CORTEXA57
++++ b/kernel/arm64/KERNEL.CORTEXA57
+@@ -85,10 +85,10 @@ ZDOTKERNEL = ../arm/zdot.c
+ endif
+ DSDOTKERNEL  = dot.S
+ 
+-SNRM2KERNEL  = nrm2.S
+-DNRM2KERNEL  = nrm2.S
+-CNRM2KERNEL  = znrm2.S
+-ZNRM2KERNEL  = znrm2.S
++SNRM2KERNEL  = nrm2_neon.c
++DNRM2KERNEL  = nrm2_neon.c
++CNRM2KERNEL  = nrm2_neon.c
++ZNRM2KERNEL  = nrm2_neon.c
+ 
+ SROTKERNEL   = rot.S
+ DROTKERNEL   = rot.S
+diff --git a/kernel/arm64/KERNEL.NEOVERSEN1 b/kernel/arm64/KERNEL.NEOVERSEN1
+index 744efd05f..fe6436772 100644
+--- a/kernel/arm64/KERNEL.NEOVERSEN1
++++ b/kernel/arm64/KERNEL.NEOVERSEN1
+@@ -100,10 +100,10 @@ IDAMAXKERNEL   = iamax_thunderx2t99.c
+ ICAMAXKERNEL   = izamax_thunderx2t99.c
+ IZAMAXKERNEL   = izamax_thunderx2t99.c
+ 
+-SNRM2KERNEL    = nrm2.S
+-DNRM2KERNEL    = nrm2.S
+-CNRM2KERNEL    = znrm2.S
+-ZNRM2KERNEL    = znrm2.S
++SNRM2KERNEL    = nrm2_neon.c
++DNRM2KERNEL    = nrm2_neon.c
++CNRM2KERNEL    = nrm2_neon.c
++ZNRM2KERNEL    = nrm2_neon.c
+ 
+ DDOTKERNEL     = dot.c
+ SDOTKERNEL     = dot.c
+diff --git a/kernel/arm64/KERNEL.NEOVERSEN2 b/kernel/arm64/KERNEL.NEOVERSEN2
+index e70486768..5c4820eb5 100644
+--- a/kernel/arm64/KERNEL.NEOVERSEN2
++++ b/kernel/arm64/KERNEL.NEOVERSEN2
+@@ -91,10 +91,10 @@ IDAMAXKERNEL   = iamax_thunderx2t99.c
+ ICAMAXKERNEL   = izamax_thunderx2t99.c
+ IZAMAXKERNEL   = izamax_thunderx2t99.c
+ 
+-SNRM2KERNEL    = nrm2.S
+-DNRM2KERNEL    = nrm2.S
+-CNRM2KERNEL    = znrm2.S
+-ZNRM2KERNEL    = znrm2.S
++SNRM2KERNEL    = nrm2_neon.c
++DNRM2KERNEL    = nrm2_neon.c
++CNRM2KERNEL    = nrm2_neon.c
++ZNRM2KERNEL    = nrm2_neon.c
+ 
+ DDOTKERNEL     = dot.c
+ SDOTKERNEL     = dot.c
+diff --git a/kernel/arm64/KERNEL.THUNDERX b/kernel/arm64/KERNEL.THUNDERX
+index 669f62698..204d1ed67 100644
+--- a/kernel/arm64/KERNEL.THUNDERX
++++ b/kernel/arm64/KERNEL.THUNDERX
+@@ -56,10 +56,10 @@ ZDOTKERNEL = ../arm/zdot.c
+ endif
+ DSDOTKERNEL  = dot.S
+ 
+-SNRM2KERNEL  = nrm2.S
+-DNRM2KERNEL  = nrm2.S
+-CNRM2KERNEL  = znrm2.S
+-ZNRM2KERNEL  = znrm2.S
++SNRM2KERNEL  = nrm2_neon.c
++DNRM2KERNEL  = nrm2_neon.c
++CNRM2KERNEL  = nrm2_neon.c
++ZNRM2KERNEL  = nrm2_neon.c
+ 
+ SROTKERNEL   = rot.S
+ DROTKERNEL   = rot.S
+diff --git a/kernel/arm64/KERNEL.TSV110 b/kernel/arm64/KERNEL.TSV110
+index 54d016e17..084ddeb5b 100644
+--- a/kernel/arm64/KERNEL.TSV110
++++ b/kernel/arm64/KERNEL.TSV110
+@@ -81,10 +81,10 @@ ZDOTKERNEL = ../arm/zdot.c
+ endif
+ DSDOTKERNEL  = dot.S
+ 
+-SNRM2KERNEL  = nrm2.S
+-DNRM2KERNEL  = nrm2.S
+-CNRM2KERNEL  = znrm2.S
+-ZNRM2KERNEL  = znrm2.S
++SNRM2KERNEL  = nrm2_neon.c
++DNRM2KERNEL  = nrm2_neon.c
++CNRM2KERNEL  = nrm2_neon.c
++ZNRM2KERNEL  = nrm2_neon.c
+ 
+ SROTKERNEL   = rot.S
+ DROTKERNEL   = rot.S
+diff --git a/kernel/arm64/nrm2_neon.c b/kernel/arm64/nrm2_neon.c
+new file mode 100644
+index 000000000..518ed4e28
+--- /dev/null
++++ b/kernel/arm64/nrm2_neon.c
+@@ -0,0 +1,175 @@
++/***************************************************************************
++Copyright (c) 2027, The OpenBLAS Project
++All rights reserved.
++Redistribution and use in source and binary forms, with or without
++modification, are permitted provided that the following conditions are
++met:
++1. Redistributions of source code must retain the above copyright
++notice, this list of conditions and the following disclaimer.
++2. Redistributions in binary form must reproduce the above copyright
++notice, this list of conditions and the following disclaimer in
++the documentation and/or other materials provided with the
++distribution.
++3. Neither the name of the OpenBLAS project nor the names of
++its contributors may be used to endorse or promote products
++derived from this software without specific prior written permission.
++THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
++AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
++IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
++ARE DISCLAIMED. IN NO EVENT SHALL THE OPENBLAS PROJECT OR CONTRIBUTORS BE
++LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
++DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
++SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
++CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
++OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE
++USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
++*****************************************************************************/
++
++#include "common.h"
++#include <float.h>
++#include <arm_neon.h>
++
++/* Two numbers of x in double precision. The next two are at x + 2 * inc_x,
++ * both for real and for complex x. */
++static inline __attribute__((always_inline))
++float64x2_t load2(const FLOAT *x, BLASLONG inc_x)
++{
++#ifdef COMPLEX
++	inc_x = 1;
++#endif
++#ifdef DOUBLE
++	return inc_x == 1 ? vld1q_f64(x) : vcombine_f64(vld1_f64(x), vld1_f64(x + inc_x));
++#else
++	return vcvt_f64_f32(inc_x == 1 ? vld1_f32(x) :
++		vzip1_f32(vld1_dup_f32(x), vld1_dup_f32(x + inc_x)));
++#endif
++}
++
++#ifdef DOUBLE
++
++/* s += v * v, and the rounding error of this is added to e. */
++#define ADD_SQUARE(s, e, v) do { \
++	float64x2_t sum_ = vfmaq_f64(s, v, v); \
++	float64x2_t part_ = vsubq_f64(s, sum_); /* about -v * v */ \
++	e = vaddq_f64(e, vaddq_f64(vfmaq_f64(part_, v, v), \
++		vsubq_f64(s, vaddq_f64(sum_, part_)))); \
++	s = sum_; \
++} while (0)
++
++/* s += t, and the rounding error of this is added to e. */
++#define ADD(s, e, t) do { \
++	__typeof__(s) sum_ = s + t; \
++	__typeof__(s) part_ = s - sum_; /* about -t */ \
++	e += (t + part_) + (s - (sum_ + part_)); \
++	s = sum_; \
++} while (0)
++
++/* The sum of the squares of scale * x is the returned number + *low. */
++static inline __attribute__((always_inline))
++double sum_squares(BLASLONG n, const double *x, BLASLONG inc_x, double scale, double *low)
++{
++	float64x2_t s0 = vdupq_n_f64(0.), s1 = s0, e0 = s0, e1 = s0, v0, v1;
++	double high, next;
++	BLASLONG i = 0;
++
++#ifdef COMPLEX
++	n *= 2;
++#endif
++	if (n >= 4) {
++		for (; i + 4 <= n; i += 4) {
++			v0 = vmulq_n_f64(load2(x, inc_x), scale);
++			v1 = vmulq_n_f64(load2(x + 2 * inc_x, inc_x), scale);
++			ADD_SQUARE(s0, e0, v0);
++			ADD_SQUARE(s1, e1, v1);
++			x += 4 * inc_x;
++		}
++		e0 = vaddq_f64(e0, e1);
++		ADD(s0, e0, s1);
++	}
++	if (n & 2) {
++		v0 = vmulq_n_f64(load2(x, inc_x), scale);
++		ADD_SQUARE(s0, e0, v0);
++		x += 2 * inc_x;
++	}
++	if (n & 1) {
++		v0 = vsetq_lane_f64(*x * scale, vdupq_n_f64(0.), 0);
++		ADD_SQUARE(s0, e0, v0);
++	}
++	high = vgetq_lane_f64(s0, 0);
++	next = vgetq_lane_f64(s0, 1);
++	*low = vaddvq_f64(e0);
++	ADD(high, *low, next);
++	return high;
++}
++
++/* Without a division for each number, and still the correctly rounded norm
++ * except in very rare cases: the sum has about twice the working precision. */
++double CNAME(BLASLONG n, double *x, BLASLONG inc_x)
++{
++	double high, low, root, inverse, scale = 1.;
++
++	if (n <= 0 || inc_x == 0) return 0.;
++
++	if (inc_x == 1)
++		high = sum_squares(n, x, 1, 1., &low);
++	else
++		high = sum_squares(n, x, inc_x, 1., &low);
++
++	if (!(high >= 0x1p-900 && high <= 0x1p1000)) {
++		/* Squares may have left the range of double. */
++		scale = high < 1. ? 0x1p600 : 0x1p-600;
++		high = sum_squares(n, x, inc_x, scale, &low);
++		if (!(high > 0. && high <= DBL_MAX)) return high; /* 0, Inf, NaN */
++	}
++
++	/* One Newton step for the root, which needs 1 / root to a few digits. */
++	root = sqrt(high);
++	inverse = vrsqrted_f64(high);
++	inverse *= vrsqrtsd_f64(high * inverse, inverse);
++	root += .5 * inverse * (fma(-root, root, high) + low);
++	return scale == 1. ? root : root / scale;
++}
++
++#else
++
++/* In double precision the squares are exact and cannot overflow. */
++static inline __attribute__((always_inline))
++double sum_squares(BLASLONG n, const float *x, BLASLONG inc_x)
++{
++	float64x2_t s0 = vdupq_n_f64(0.), s1 = s0, s2 = s0, s3 = s0, v;
++	BLASLONG i;
++
++#ifdef COMPLEX
++	n *= 2;
++#endif
++	for (i = n / 8; i > 0; i--) {
++		v = load2(x, inc_x);
++		s0 = vfmaq_f64(s0, v, v);
++		v = load2(x + 2 * inc_x, inc_x);
++		s1 = vfmaq_f64(s1, v, v);
++		v = load2(x + 4 * inc_x, inc_x);
++		s2 = vfmaq_f64(s2, v, v);
++		v = load2(x + 6 * inc_x, inc_x);
++		s3 = vfmaq_f64(s3, v, v);
++		x += 8 * inc_x;
++	}
++	for (i = (n & 7) / 2; i > 0; i--) {
++		v = load2(x, inc_x);
++		s0 = vfmaq_f64(s0, v, v);
++		x += 2 * inc_x;
++	}
++	if (n & 1) {
++		v = vsetq_lane_f64(*x, vdupq_n_f64(0.), 0);
++		s1 = vfmaq_f64(s1, v, v);
++	}
++	return vaddvq_f64(vaddq_f64(vaddq_f64(s0, s1), vaddq_f64(s2, s3)));
++}
++
++float CNAME(BLASLONG n, float *x, BLASLONG inc_x)
++{
++	if (n <= 0 || inc_x == 0) return 0.f;
++
++	return sqrt(inc_x == 1 ? sum_squares(n, x, 1) : sum_squares(n, x, inc_x));
++}
++
++#endif
+diff --git a/utest/test_dnrm2.c b/utest/test_dnrm2.c
+index a0c1e739d..6acad2da4 100644
+--- a/utest/test_dnrm2.c
++++ b/utest/test_dnrm2.c
+@@ -151,6 +151,61 @@ CTEST(scnrm2, finite_near_overflow)
+ #endif
+ #endif
+ 
++/* For the arm64 kernel nrm2_neon.c: the correctly rounded norm of c * a with
++ * integers a whose squares add up to root^2. All c * a are exact, but most of
++ * their squares are not. c * root is the norm before the rounding. It is a
++ * tie for root = 5 * 2^k, and up to 1/32 ulp away from one for the others. */
++#if defined(__aarch64__) && !defined(DYNAMIC_ARCH) && !defined(CORE_GENERIC) && \
++    !defined(CORE_THUNDERX2T99) && !defined(CORE_THUNDERX3T110)
++#define EXACT_NORMS(NAME, TYPE, COMPONENTS, C, ...)                           \
++CTEST(NAME, correctly_rounded)                                                \
++{                                                                             \
++	static const TYPE scales[] = {1, __VA_ARGS__};                        \
++	static TYPE x[10000];                                                 \
++	unsigned int seed = 1;                                                \
++	int i, k, root, s;                                                    \
++	blasint n, inc;                                                       \
++	for (root = 0; root < 96; root++)                                     \
++	for (s = 0; s < (int)(sizeof(scales) / sizeof(scales[0])); s++)       \
++	for (inc = -2; inc <= 3; inc++) {                                     \
++		const int step = COMPONENTS * abs((int)inc);                  \
++		const TYPE c = (TYPE)(C) * scales[s];                         \
++		int rest = root * root;                                       \
++		if (inc == 0 || (root && root % 5 == 0 && 80 % root == 0))    \
++			continue;                                             \
++		for (i = 0; i < 10000; i++) x[i] = NAN;                       \
++		for (n = 0; rest > 0 || n < 2; n++)                           \
++			for (k = 0; k < COMPONENTS; k++) {                    \
++				int a;                                        \
++				seed = seed * 1103515245u + 12345u;           \
++				/* growing numbers for odd roots */           \
++				a = (seed >> 16) % 5;                         \
++				if (root % 2) a <<= n < 20 ? n / 4 : 5;       \
++				while (a * a > rest) a /= 2;                  \
++				rest -= a * a;                                \
++				x[n * step + k] = seed >> 30 & 1 ? -a * c : a * c; \
++			}                                                     \
++		ASSERT_TRUE(BLASFUNC(NAME)(&n, x, &inc) == root * c);         \
++		x[(n - 1) * step + COMPONENTS - 1] = -INFINITY;               \
++		ASSERT_TRUE(BLASFUNC(NAME)(&n, x, &inc) == INFINITY);         \
++		x[0] = NAN;                                                   \
++		ASSERT_TRUE(isnan(BLASFUNC(NAME)(&n, x, &inc)));              \
++	}                                                                     \
++}
++#ifdef BUILD_DOUBLE
++EXACT_NORMS(dnrm2, double, 1, 0x1.5555555555552p+0, 0x1p-1000, 0x1p-530, 0x1p+1000)
++#endif
++#ifdef BUILD_COMPLEX16
++EXACT_NORMS(dznrm2, double, 2, 0x1.5555555555552p+0, 0x1p-1000, 0x1p-530, 0x1p+1000)
++#endif
++#ifdef BUILD_SINGLE
++EXACT_NORMS(snrm2, float, 1, 0x1.555554p+0f, 0x1p-120f, 0x1p+110f)
++#endif
++#ifdef BUILD_COMPLEX
++EXACT_NORMS(scnrm2, float, 2, 0x1.555554p+0f, 0x1p-120f, 0x1p+110f)
++#endif
++#endif
++
+ #if defined(BUILD_DOUBLE)
+ 
+ #ifndef INFINITY

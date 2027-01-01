@@ -1,0 +1,42 @@
+name: xNRM2 on ARM64
+on: push
+permissions:
+  contents: read
+jobs:
+  compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04-arm, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 75
+    env:
+      OPENBLAS_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build develop and the patch
+        run: |
+          if [ "$RUNNER_OS" = macOS ]; then export FC=$(ls /opt/homebrew/bin/gfortran-* | tail -1) J=3; sysctl -n machdep.cpu.brand_string; else sudo apt-get update -q; sudo apt-get install -qy gfortran; FC=gfortran J=4; lscpu; fi
+          echo "FC=$FC" >> $GITHUB_ENV
+          git init -q old; cd old
+          git fetch -q --depth 1 https://github.com/OpenMathLib/OpenBLAS.git 653cb28a1
+          git checkout -q FETCH_HEAD; cd ..
+          cp -R old new; git -C new apply ../nrm2.patch
+          for d in old new; do (cd $d; make -j$J FC=$FC NO_SHARED=1 NO_LAPACKE=1 NUM_THREADS=8 libs netlib > build.log 2>&1 || { tail -50 build.log; exit 1; }); grep -h "define CORE_\|CORENAME" $d/config.h $d/Makefile.conf; done
+      - name: Unit tests
+        run: |
+          for d in new old; do (cd $d/utest; make FC=$FC NO_SHARED=1 NO_LAPACKE=1 NUM_THREADS=8 openblas_utest > build.log 2>&1 || { tail -30 build.log; exit 1; }; for s in dnrm2 dznrm2 snrm2 scnrm2 znrm2 cnrm2; do ./openblas_utest $s | grep "FAIL\|RESULTS" || true; done); done
+          cd new/utest; ./openblas_utest | tail -3
+      - name: Timings
+        run: |
+          for d in old new; do cc -O2 -w bench.c -c -o bench.o; $FC bench.o $d/libopenblas.a -lpthread -o bench_$d; done
+          for i in 1 2 3; do for d in old new; do ./bench_$d nrm2 25 > n_$d$i.txt; ./bench_$d lapack 7 > l_$d$i.txt; done; done
+          python3 compare.py n_old?.txt -- n_new?.txt
+          python3 compare.py l_old?.txt -- l_new?.txt
+      - name: LAPACK tests with the patch
+        run: |
+          cd new/lapack-netlib/TESTING
+          make -j4 -C EIG xeigtsts xeigtstd xeigtstc xeigtstz > eig.log 2>&1 || { tail -20 eig.log; exit 1; }
+          make -j4 -C LIN xlintsts xlintstd xlintstc xlintstz > lin.log 2>&1 || { tail -20 lin.log; exit 1; }
+          for p in s d c z; do for t in svd nep sep gqr glm gsv csd lse ${p}ec ${p}ed ${p}gg ${p}gd ${p}sb ${p}sg ${p}bal ${p}bak ${p}gbal ${p}gbak ${p}bb; do ./EIG/xeigtst$p < $t.in > $p$t.out 2>&1; done; ./LIN/xlintst$p < ${p}test.in > ${p}lin.out 2>&1; done
+          grep -h "fail\|illegal\|differs" *.out | head -40; echo "passed lines: $(cat *.out | grep -c passed)"; cat *.out | grep -o "( *[0-9]* tests run" | tr -dc '0-9\n' | awk '{s += $1} END {print s, "tests run"}'
